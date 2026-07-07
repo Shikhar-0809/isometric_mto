@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "drawing_meta": {
+      "type": "object",
+      "properties": {
+        "drawing_no":     { "type": "string" },
+        "revision":       { "type": "string" },
+        "line_number":    { "type": "string" },
+        "nps":            { "type": "string" },
+        "material_class": { "type": "string" },
+        "service":        { "type": "string" }
+      },
+      "required": ["drawing_no", "revision", "line_number", "nps", "material_class", "service"]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category":        { "type": "string", "enum": ["PIPE","FITTING","FLANGE","VALVE","GASKET","BOLT","SUPPORT"] },
+          "description":     { "type": "string" },
+          "size_nps":        { "type": "string" },
+          "schedule_rating": { "type": "string" },
+          "material_spec":   { "type": "string" },
+          "end_type":        { "type": "string", "enum": ["BW","SW","THD","FLGD",""] },
+          "quantity":        { "type": "number" },
+          "unit":            { "type": "string", "enum": ["M","EA","SET"] },
+          "length_m":        { "type": ["number", "null"] },
+          "confidence":      { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "remarks":         { "type": "string" }
+        },
+        "required": ["category","description","size_nps","schedule_rating","material_spec","end_type","quantity","unit"]
+      }
+    }
+  },
+  "required": ["drawing_meta", "items"]
+}
