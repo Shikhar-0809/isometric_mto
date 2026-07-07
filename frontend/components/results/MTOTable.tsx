@@ -1,3 +1,4 @@
+import EmptyState from "@/components/ui/EmptyState";
 import type { MTOCategory, MTOItem } from "@/lib/types";
 
 interface MTOTableProps {
@@ -50,11 +51,7 @@ function formatConfidence(confidence: number): string {
 
 export default function MTOTable({ items }: MTOTableProps) {
   if (items.length === 0) {
-    return (
-      <div className="rounded-lg border border-slate-700 bg-slate-900/40 px-6 py-12 text-center">
-        <p className="font-mono text-sm text-slate-500">No items extracted</p>
-      </div>
-    );
+    return <EmptyState message="No items extracted" />;
   }
 
   const sorted = sortItems(items);

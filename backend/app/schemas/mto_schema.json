@@ -1,34 +1,34 @@
 {
-  "type": "object",
+  "type": "OBJECT",
   "properties": {
     "drawing_meta": {
-      "type": "object",
+      "type": "OBJECT",
       "properties": {
-        "drawing_no":     { "type": "string" },
-        "revision":       { "type": "string" },
-        "line_number":    { "type": "string" },
-        "nps":            { "type": "string" },
-        "material_class": { "type": "string" },
-        "service":        { "type": "string" }
+        "drawing_no":     { "type": "STRING" },
+        "revision":       { "type": "STRING" },
+        "line_number":    { "type": "STRING" },
+        "nps":            { "type": "STRING" },
+        "material_class": { "type": "STRING" },
+        "service":        { "type": "STRING" }
       },
       "required": ["drawing_no", "revision", "line_number", "nps", "material_class", "service"]
     },
     "items": {
-      "type": "array",
+      "type": "ARRAY",
       "items": {
-        "type": "object",
+        "type": "OBJECT",
         "properties": {
-          "category":        { "type": "string", "enum": ["PIPE","FITTING","FLANGE","VALVE","GASKET","BOLT","SUPPORT"] },
-          "description":     { "type": "string" },
-          "size_nps":        { "type": "string" },
-          "schedule_rating": { "type": "string" },
-          "material_spec":   { "type": "string" },
-          "end_type":        { "type": "string", "enum": ["BW","SW","THD","FLGD",""] },
-          "quantity":        { "type": "number" },
-          "unit":            { "type": "string", "enum": ["M","EA","SET"] },
-          "length_m":        { "type": ["number", "null"] },
-          "confidence":      { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
-          "remarks":         { "type": "string" }
+          "category":        { "type": "STRING", "enum": ["PIPE","FITTING","FLANGE","VALVE","GASKET","BOLT","SUPPORT"] },
+          "description":     { "type": "STRING" },
+          "size_nps":        { "type": "STRING" },
+          "schedule_rating": { "type": "STRING" },
+          "material_spec":   { "type": "STRING" },
+          "end_type":        { "type": "STRING", "enum": ["BW","SW","THD","FLGD",""] },
+          "quantity":        { "type": "NUMBER" },
+          "unit":            { "type": "STRING", "enum": ["M","EA","SET"] },
+          "length_m":        { "type": "NUMBER" },
+          "confidence":      { "type": "NUMBER", "minimum": 0, "maximum": 1 },
+          "remarks":         { "type": "STRING" }
         },
         "required": ["category","description","size_nps","schedule_rating","material_spec","end_type","quantity","unit"]
       }

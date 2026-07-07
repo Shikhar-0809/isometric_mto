@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import EmptyState from "@/components/ui/EmptyState";
 
 const FILE_B64_KEY = "uploaded_file_b64";
 const FILE_TYPE_KEY = "uploaded_file_type";
@@ -36,13 +37,8 @@ export default function DrawingPreview() {
 
   if (status === "empty") {
     return (
-      <div className="flex h-full min-h-[280px] flex-col items-center justify-center rounded-lg border border-dashed border-slate-700 bg-slate-900/40 px-6 text-center">
-        <p className="font-mono text-xs uppercase tracking-wider text-slate-500">
-          No Drawing Preview
-        </p>
-        <p className="mt-2 text-xs text-slate-600">
-          Upload a file on the home page to see a preview here.
-        </p>
+      <div className="flex h-full min-h-[280px] items-center justify-center rounded-lg border border-dashed border-slate-700 bg-slate-900/40">
+        <EmptyState message="No drawing to preview" />
       </div>
     );
   }

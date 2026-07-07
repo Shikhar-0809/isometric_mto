@@ -41,7 +41,7 @@ def get_mock_mto() -> MTOResponse:
             end_type="BW",
             quantity=1,
             unit="EA",
-            confidence=0.91,
+            confidence=0.88,
             remarks="field weld",
         ),
         MTOItem(
@@ -54,7 +54,7 @@ def get_mock_mto() -> MTOResponse:
             end_type="BW",
             quantity=1,
             unit="EA",
-            confidence=0.90,
+            confidence=0.85,
             remarks="fw",
         ),
         MTOItem(
@@ -80,7 +80,7 @@ def get_mock_mto() -> MTOResponse:
             end_type="FLGD",
             quantity=1,
             unit="EA",
-            confidence=0.89,
+            confidence=0.82,
             remarks="",
         ),
         MTOItem(
@@ -106,7 +106,7 @@ def get_mock_mto() -> MTOResponse:
             end_type="FLGD",
             quantity=1,
             unit="EA",
-            confidence=0.87,
+            confidence=0.84,
             remarks="",
         ),
         MTOItem(
@@ -145,7 +145,7 @@ def get_mock_mto() -> MTOResponse:
             end_type="",
             quantity=1,
             unit="EA",
-            confidence=0.80,
+            confidence=0.78,
             remarks="",
         ),
     ]

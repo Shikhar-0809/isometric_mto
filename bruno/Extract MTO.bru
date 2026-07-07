@@ -1,0 +1,14 @@
+meta {
+  name: Extract MTO
+  type: http
+  seq: 2
+}
+post {
+  url: http://localhost:8000/api/extract
+  body: multipartForm
+  auth: none
+}
+body:multipart-form {
+  file: @file(samples/sample_iso_2.jpg)
+  page_number: 1
+}

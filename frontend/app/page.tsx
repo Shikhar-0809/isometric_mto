@@ -14,6 +14,12 @@ const FILE_TYPE_KEY = "uploaded_file_type";
 
 type PageStatus = "idle" | "loading" | "api-error";
 
+const PROCESSING_MESSAGES = [
+  "Analyzing drawing...",
+  "Extracting components...",
+  "Validating MTO...",
+];
+
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -39,15 +45,17 @@ export default function Home() {
   const router = useRouter();
   const [status, setStatus] = useState<PageStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const handleFileSelect = useCallback(
     async (file: File, pageNumber: number = 1) => {
       setStatus("loading");
       setErrorMessage("");
+      setUploadProgress(0);
 
       try {
         const [response, base64] = await Promise.all([
-          extractMTO(file, pageNumber),
+          extractMTO(file, pageNumber, setUploadProgress),
           fileToBase64(file),
         ]);
         sessionStorage.setItem(MTO_STORAGE_KEY, JSON.stringify(response));
@@ -67,6 +75,7 @@ export default function Home() {
   const handleRetry = useCallback(() => {
     setStatus("idle");
     setErrorMessage("");
+    setUploadProgress(0);
   }, []);
 
   return (
@@ -94,7 +103,16 @@ export default function Home() {
           </p>
         </header>
 
-        {status === "loading" && <LoadingState showElapsed />}
+        {status === "loading" && (
+          <LoadingState
+            showElapsed
+            messages={
+              uploadProgress < 100
+                ? [`Uploading... ${uploadProgress}%`]
+                : PROCESSING_MESSAGES
+            }
+          />
+        )}
 
         {status === "api-error" && (
           <div className="mb-8 w-full max-w-xl">

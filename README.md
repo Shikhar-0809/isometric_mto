@@ -24,6 +24,8 @@ Upload a piping isometric drawing (PNG, JPG, or PDF) and receive a structured Ma
                                           └─────────────────────────────┘
 ```
 
+App Router was chosen for its native support for layouts, loading states, and React Server Components.
+
 **API endpoint naming:** This project uses `POST /api/extract` (synchronous, returns MTO JSON directly) instead of `POST /api/upload` + `GET /api/mto/{job_id}` polling. The synchronous design is simpler and sufficient for a single-user assessment tool. The pipeline is a pure service function (`run_pipeline`), so wrapping it in background tasks later would not require changes to extraction logic.
 
 ---
@@ -105,6 +107,32 @@ python -m pytest tests/ -v
 
 ---
 
+## API Testing
+
+A Bruno collection is included in `bruno/`. Install Bruno (https://www.usebruno.com/), open the `bruno/` folder as a collection, and run the requests. For CSV/Excel downloads, first run Extract MTO, copy the `export_id` from the response, and set it in the Local environment.
+
+---
+
+## Docker (optional)
+
+Requires Docker and Docker Compose installed.
+
+Create `backend/.env` from `backend/.env.example` and add your API keys. **`backend/.env` must exist before running `docker-compose up --build`** — Compose loads it via `env_file`.
+Then:
+
+```bash
+docker-compose up --build
+```
+
+Opens:
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000
+- Swagger docs: http://localhost:8000/docs
+
+No Python, Node, or Poppler installation needed — everything is containerized.
+
+---
+
 ## Environment variables
 
 Copy `backend/.env.example` to `backend/.env` and fill in values:
@@ -137,7 +165,7 @@ Upload (bytes)
     │
     ▼
 Preprocessor (preprocessor.py)
-    │  PDF → page 1 image (pdf2image + Poppler)
+    │  PDF → selected page image (user chooses for multi-page PDFs) (pdf2image + Poppler)
     │  Resize to max 1024px on longest side
     │  Convert to JPEG, quality 75
     ▼
@@ -191,7 +219,7 @@ The pipeline function is stateless aside from storing the result in an in-memory
 - **PDF preview** in the browser depends on the browser’s built-in PDF rendering (`<iframe>` / `<object>`).
 - **Processing time** is typically 30–90 seconds depending on drawing complexity, API latency, and whether fallback tiers are hit.
 - **NPS normalization** handles common formats (`6"`, `6 inch`, numeric-only) but may miss non-standard formats (e.g. proprietary sizing codes).
-- **Page 1 only** for PDF uploads. Multi-page PDFs are out of scope.
+- **Multi-page PDFs are supported** — users select which page to extract.
 
 ---
 
@@ -202,5 +230,3 @@ The pipeline function is stateless aside from storing the result in an in-memory
 - **Fine-tuned YOLO model** — train on annotated isometric symbols for reliable bounding-box detection instead of pure vision-LLM guessing
 - **Persistent storage (SQLite)** — survive server restarts; retain export history
 - **Confidence-weighted voting** — reconcile Pass 1 BOM rows vs Pass 2 symbols with weighted merging instead of simple dedup
-- **Docker Compose** — one-command setup including Poppler and both services
-- **Multi-sheet PDF handling** — let the user pick which page/sheet to extract

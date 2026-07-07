@@ -15,15 +15,12 @@ from app.services.preprocessor import preprocess
 logger = logging.getLogger(__name__)
 
 
-def run_pipeline(file_bytes: bytes, content_type: str) -> MTOResponse:
+def run_pipeline(file_bytes: bytes, content_type: str, page_number: int = 1) -> MTOResponse:
     gemini_key = os.getenv("GEMINI_API_KEY")
     openai_key = os.getenv("OPENAI_API_KEY")
-    logger.info(f"DEBUG: GEMINI_API_KEY present: {bool(gemini_key)}")
-    logger.info(f"DEBUG: OPENAI_API_KEY present: {bool(openai_key)}")
-    logger.info(f"DEBUG: GEMINI_API_KEY length: {len(gemini_key) if gemini_key else 0}")
 
     start = time.time()
-    image_bytes = preprocess(file_bytes, content_type)
+    image_bytes = preprocess(file_bytes, content_type, page_number)
 
     # Tier 1: Gemini
     if gemini_key:

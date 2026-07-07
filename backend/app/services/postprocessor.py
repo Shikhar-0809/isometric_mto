@@ -42,12 +42,6 @@ def _is_duplicate(existing: dict[str, Any], candidate: dict[str, Any]) -> bool:
     )
 
 
-def _item_key(item: dict[str, Any]) -> tuple[str, str]:
-    category = str(item.get("category", "")).upper().strip()
-    description = _normalize_desc(str(item.get("description", "")))
-    return category, description
-
-
 def normalize_nps(nps: str) -> str:
     if not nps:
         return ""
@@ -266,13 +260,10 @@ def merge_and_validate(pass1: Any, pass2: Any) -> MTOResponse:
     pass2_meta, pass2_items = _parse_pass_result(pass2)
 
     merged_raw: list[dict[str, Any]] = []
-    seen_keys: set[tuple[str, str]] = set()
 
     for raw in pass1_items:
         normalized = _normalize_item(raw)
-        key = _item_key(normalized)
         merged_raw.append(normalized)
-        seen_keys.add(key)
 
     for raw in pass2_items:
         normalized = _normalize_item(raw)
@@ -289,8 +280,6 @@ def merge_and_validate(pass1: Any, pass2: Any) -> MTOResponse:
         item.model_copy(update={"item_no": index}) for index, item in enumerate(validated_items, start=1)
     ]
 
-    field_welds = _count_field_welds(validated_items)
-
     meta_raw = pass1_meta or pass2_meta or EMPTY_DRAWING_META
     drawing_meta = DrawingMeta(
         drawing_no=str(meta_raw.get("drawing_no", "") or ""),
@@ -301,7 +290,7 @@ def merge_and_validate(pass1: Any, pass2: Any) -> MTOResponse:
         service=str(meta_raw.get("service", "") or ""),
     )
 
-    summary = _compute_summary(validated_items).model_copy(update={"field_welds": field_welds})
+    summary = _compute_summary(validated_items)
 
     return MTOResponse(
         drawing_meta=drawing_meta,

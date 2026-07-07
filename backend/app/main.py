@@ -28,5 +28,5 @@ app.include_router(mto.router, prefix="/api")
 
 @app.get("/api/health")
 def health() -> dict[str, bool | str]:
-    mock_mode = not bool(os.getenv("GEMINI_API_KEY"))
+    mock_mode = not bool(os.getenv("GEMINI_API_KEY")) and not bool(os.getenv("OPENAI_API_KEY"))
     return {"status": "ok", "mock_mode": mock_mode}

@@ -1,19 +1,24 @@
 import uuid
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response, StreamingResponse
 
 from app.models.mto import MTOResponse
 from app.services.csv_export import generate_csv
 from app.services.excel_export import generate_excel
 from app.services.pipeline import run_pipeline
+from app.services.preprocessor import get_pdf_page_count
 from app.services.upload_validator import UploadValidationError, validate_upload
 
 router = APIRouter()
 
 
 @router.post("/extract", response_model=MTOResponse)
-async def extract_mto(request: Request, file: UploadFile = File(...)) -> MTOResponse:
+async def extract_mto(
+    request: Request,
+    file: UploadFile = File(...),
+    page_number: int = Form(1),
+) -> MTOResponse:
     content = await file.read()
     content_type = file.content_type or ""
 
@@ -23,7 +28,7 @@ async def extract_mto(request: Request, file: UploadFile = File(...)) -> MTOResp
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
     try:
-        result = run_pipeline(content, content_type)
+        result = run_pipeline(content, content_type, page_number)
     except TimeoutError as e:
         raise HTTPException(status_code=504, detail=f"Pipeline error: {e}") from e
     except (ValueError, RuntimeError) as e:
@@ -35,6 +40,22 @@ async def extract_mto(request: Request, file: UploadFile = File(...)) -> MTOResp
     result = result.model_copy(update={"export_id": export_id})
     request.app.state.job_store[export_id] = result
     return result
+
+
+@router.post("/pdf/page-count")
+async def pdf_page_count(file: UploadFile = File(...)) -> dict[str, int]:
+    content = await file.read()
+    content_type = file.content_type or ""
+
+    try:
+        validate_upload(content_type, len(content))
+    except UploadValidationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+
+    if content_type != "application/pdf":
+        return {"page_count": 1}
+
+    return {"page_count": get_pdf_page_count(content)}
 
 
 @router.get("/mto/{export_id}/csv")

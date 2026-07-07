@@ -1,0 +1,13 @@
+meta {
+  name: PDF Page Count
+  type: http
+  seq: 3
+}
+post {
+  url: http://localhost:8000/api/pdf/page-count
+  body: multipartForm
+  auth: none
+}
+body:multipart-form {
+  file: @file(samples/sample_iso_2.jpg)
+}

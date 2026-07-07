@@ -44,22 +44,41 @@ export async function getPdfPageCount(file: File): Promise<number> {
 export async function extractMTO(
   file: File,
   pageNumber: number = 1,
+  onProgress?: (percent: number) => void,
 ): Promise<MTOResponse> {
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("page_number", String(pageNumber));
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("page_number", String(pageNumber));
 
-  const res = await fetch(`${getApiBaseUrl()}/api/extract`, {
-    method: "POST",
-    body: formData,
+    if (onProgress) {
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          onProgress(Math.round((e.loaded / e.total) * 100));
+        }
+      };
+    }
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          resolve(JSON.parse(xhr.responseText) as MTOResponse);
+        } catch {
+          reject(new Error("Extraction failed"));
+        }
+      } else {
+        try {
+          reject(new Error(parseErrorDetail(JSON.parse(xhr.responseText))));
+        } catch {
+          reject(new Error("Extraction failed"));
+        }
+      }
+    };
+    xhr.onerror = () => reject(new Error("Network error"));
+    xhr.open("POST", `${getApiBaseUrl()}/api/extract`);
+    xhr.send(formData);
   });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => null);
-    throw new Error(parseErrorDetail(err));
-  }
-
-  return res.json() as Promise<MTOResponse>;
 }
 
 export function downloadCSV(exportId: string): void {
