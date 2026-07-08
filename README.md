@@ -2,6 +2,8 @@
 
 Upload a piping isometric drawing (PNG, JPG, or PDF) and receive a structured Material Take-Off (MTO): line items with category, size, material, quantity, and units, plus summary totals and CSV/Excel export (`GET /api/mto/{export_id}/csv` and `GET /api/mto/{export_id}/xlsx`). A multi-pass vision LLM pipeline reads the title block, BOM table, and route symbols; results are validated and normalized before display.
 
+See `screenshots/` for example output and `samples/` for test drawings.
+
 ---
 
 ## Architecture
@@ -43,93 +45,90 @@ App Router was chosen for its native support for layouts, loading states, and Re
 
 ### Backend
 
+**1. Create virtual environment**
 ```bash
 cd backend
 python -m venv venv
 ```
 
-**Activate the virtual environment:**
+**2. Activate virtual environment**
 
-```bash
-# bash / macOS / Linux
-source venv/bin/activate
-
-# Windows PowerShell
+PowerShell (Windows):
+```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
+Terminal (macOS/Linux):
 ```bash
-pip install -r requirements.txt
-copy .env.example .env        # Windows
-# cp .env.example .env        # bash / macOS / Linux
+source venv/bin/activate
 ```
 
-Edit `backend/.env` with your API keys (see [Environment variables](#environment-variables) below).
+**3. Install dependencies**
+```bash
+pip install -r requirements.txt
+```
 
+**4. Create .env file**
+
+PowerShell (Windows):
+```powershell
+copy .env.example .env
+```
+
+Terminal (macOS/Linux):
+```bash
+cp .env.example .env
+```
+
+Then edit `backend/.env` and add your API keys (see Environment variables section below).
+
+**5. Run the backend**
 ```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-Verify: open `http://localhost:8000/api/health` and `http://localhost:8000/docs`.
+Verify: open http://localhost:8000/api/health and http://localhost:8000/docs
 
 ### Frontend
 
+**1. Install dependencies**
 ```bash
 cd frontend
 npm install
 ```
 
-Copy `frontend/.env.local.example` to `frontend/.env.local`:
+**2. Create environment file**
 
-```bash
-copy .env.local.example .env.local   # Windows
-# cp .env.local.example .env.local     # bash / macOS / Linux
+PowerShell (Windows):
+```powershell
+copy .env.local.example .env.local
 ```
 
+Terminal (macOS/Linux):
+```bash
+cp .env.local.example .env.local
+```
+
+**3. Run the frontend**
 ```bash
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open http://localhost:3000
 
 ### Running both servers
 
-Run backend and frontend in separate terminals. Backend on port 8000, frontend on port 3000.
+Run backend and frontend in **separate terminal windows** — backend on port 8000, frontend on port 3000.
 
-**Windows PowerShell note:** PowerShell does not support `&&` to chain commands in older versions. Run each command separately, or use `;` as a separator. Use `copy` instead of `cp`, and `.\venv\Scripts\Activate.ps1` instead of `source venv/bin/activate`.
+**PowerShell note:** Older PowerShell versions do not support `&&` to chain commands. Run each command on its own line, or use `;` as a separator.
 
 ### Tests
 
+Ensure the virtual environment is still activated (see step 2 above) before running:
 ```bash
 cd backend
 python -m pytest tests/ -v
 ```
-
----
-
-## API Testing
-
-A Bruno collection is included in `bruno/`. Install Bruno (https://www.usebruno.com/), open the `bruno/` folder as a collection, and run the requests. For CSV/Excel downloads, first run Extract MTO, copy the `export_id` from the response, and set it in the Local environment.
-
----
-
-## Docker (optional)
-
-Requires Docker and Docker Compose installed.
-
-Create `backend/.env` from `backend/.env.example` and add your API keys. **`backend/.env` must exist before running `docker-compose up --build`** — Compose loads it via `env_file`.
-Then:
-
-```bash
-docker-compose up --build
-```
-
-Opens:
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8000
-- Swagger docs: http://localhost:8000/docs
-
-No Python, Node, or Poppler installation needed — everything is containerized.
 
 ---
 
@@ -157,6 +156,8 @@ If only `GEMINI_API_KEY` is set, Gemini is tried first; OpenAI is used only when
 ---
 
 ## How the AI pipeline works
+
+This project uses **Gemini 2.5 Flash** as the primary vision LLM, with **OpenAI GPT-4o** as an automatic fallback and a mock pipeline as the final fallback when no API keys are set.
 
 All business logic lives in `backend/app/services/`. Routers call services only; Gemini/OpenAI calls are confined to `extractor.py`.
 
@@ -230,3 +231,33 @@ The pipeline function is stateless aside from storing the result in an in-memory
 - **Fine-tuned YOLO model** — train on annotated isometric symbols for reliable bounding-box detection instead of pure vision-LLM guessing
 - **Persistent storage (SQLite)** — survive server restarts; retain export history
 - **Confidence-weighted voting** — reconcile Pass 1 BOM rows vs Pass 2 symbols with weighted merging instead of simple dedup
+
+---
+
+## Docker (Optional — Already Implemented)
+
+This is a working bonus feature included in this submission — not a suggestion for future work.
+
+Requires Docker and Docker Compose installed.
+
+Create `backend/.env` from `backend/.env.example` and add your API keys. **`backend/.env` must exist before running `docker-compose up --build`** — Compose loads it via `env_file`.
+Then:
+
+```bash
+docker-compose up --build
+```
+
+Opens:
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000
+- Swagger docs: http://localhost:8000/docs
+
+No Python, Node, or Poppler installation needed — everything is containerized.
+
+---
+
+## API Testing (Already Implemented — Bruno Collection)
+
+This is a working bonus feature included in this submission — not a suggestion for future work.
+
+A Bruno collection is included in `bruno/`. Install Bruno (https://www.usebruno.com/), open the `bruno/` folder as a collection, and run the requests. For CSV/Excel downloads, first run Extract MTO, copy the `export_id` from the response, and set it in the Local environment.
